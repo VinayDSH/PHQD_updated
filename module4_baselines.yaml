@@ -1,0 +1,69 @@
+# Shared synthetic-latent configuration for Module 4 training and benchmark scripts.
+# Image-space results are only meaningful as a pipeline smoke check unless a
+# trained autoencoder and real-data evaluation protocol are supplied.
+dataset:
+  train_samples: 512
+  val_samples: 128
+  channels: 4
+  height: 8
+  width: 8
+  patch_size: 4
+  stride: 2
+  train_seed: 42
+  val_seed: 1042
+
+diffusion:
+  timesteps: 1000
+  beta_start: 0.0001
+  beta_end: 0.02
+
+training:
+  epochs: 15
+  batch_size: 16
+  learning_rate: 0.001
+  optimizer: Adam
+  seeds: [42, 1042, 2042]
+
+models:
+  hqcld:
+    patch_dim: 64
+    n_qubits: 6
+    pqc_depth: 3
+    num_patches: 9
+    adapter_mode: denoiser_matched
+    bias: false
+  mlp:
+    patch_dim: 64
+    num_patches: 9
+    matching_tier: denoiser_matched
+    bias: false
+  fourier_mlp:
+    patch_dim: 64
+    num_patches: 9
+    num_frequencies: 6
+    sigma: 1.0
+    seed: 42
+    matching_tier: denoiser_matched
+    bias: false
+  dequantized_surrogate:
+    patch_dim: 64
+    n_qubits: 6
+    order: 3
+    num_patches: 9
+    matching_tier: denoiser_matched
+    bias: false
+  unet:
+    in_channels: 4
+    out_channels: 4
+    base_channels: 16
+    time_emb_dim: 32
+
+compute_accounting:
+  # Retained as protocol metadata only; no quantum compute sweep is reported.
+  sweep_kappa: [0.1, 0.5, 1.0, 2.0, 5.0, 10.0]
+
+output:
+  checkpoints_dir: checkpoints/baselines
+  logs_dir: results/logs
+  tables_dir: results/tables
+  results_filename: module4_multiseed_results.json
